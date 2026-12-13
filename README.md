@@ -1,6 +1,6 @@
 # SQLRaja MVP
 
-An original lesson-first data learning platform. Nine free SQL lessons include a browser-local DuckDB practice desk. Anonymous visitors can learn and run queries; Google accounts can save completion in Cloudflare D1.
+An original lesson-first data learning platform. Nine free SQL lessons include a browser-local DuckDB practice desk. Anonymous visitors can learn and run queries; Google accounts can save completion in Cloudflare D1 and see progress and their next incomplete lesson on the learner dashboard.
 
 ## Scope and benchmark
 

@@ -16,7 +16,7 @@ test('Google login uses state, nonce, PKCE and secure temporary cookies', async 
   assert.equal(target.searchParams.get('code_challenge_method'), 'S256');
   for (const name of ['state', 'nonce', 'code_challenge']) assert.ok(target.searchParams.get(name));
   const cookies = response.headers.getSetCookie();
-  assert.equal(cookies.length, 3);
+  assert.equal(cookies.length, 4);
   for (const value of cookies) assert.match(value, /HttpOnly; SameSite=Lax; Max-Age=600; Secure/);
 });
 
@@ -43,3 +43,10 @@ test('authenticated progress is saved for the session user and unknown lessons a
   assert.equal((await send('unknown')).status, 400);
 });
 
+
+test('dashboard sign-in destination is allowlisted', async () => {
+  const dashboard = await worker.fetch(request('/api/auth/google?return=dashboard'), env);
+  assert.ok(dashboard.headers.getSetCookie().some(c=>c.startsWith('oauth_destination=dashboard;')));
+  const other = await worker.fetch(request('/api/auth/google?return=https%3A%2F%2Fevil.example'), env);
+  assert.ok(other.headers.getSetCookie().some(c=>c.startsWith('oauth_destination=lesson;')));
+});

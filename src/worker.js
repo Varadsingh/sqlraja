@@ -16,9 +16,9 @@ export default {async fetch(request,env){
  try {
  if(path==='/api/auth/google' && request.method==='GET'){
   if(!env.GOOGLE_CLIENT_ID||!env.GOOGLE_CLIENT_SECRET) return json({error:'Google sign-in is not configured yet.'},503);
-  const state=random(), verifier=random(), nonce=random();
+  const state=random(), verifier=random(), nonce=random(), destination=url.searchParams.get('return')==='dashboard'?'dashboard':'lesson';
   const params=new URLSearchParams({client_id:env.GOOGLE_CLIENT_ID,redirect_uri:env.APP_URL+'/api/auth/callback/google',response_type:'code',scope:'openid email profile',state,nonce,code_challenge:await hash(verifier),code_challenge_method:'S256'});
-  const h=new Headers({Location:'https://accounts.google.com/o/oauth2/v2/auth?'+params,'Cache-Control':'no-store'}); h.append('Set-Cookie',cookie('oauth_state',state,600,secure));h.append('Set-Cookie',cookie('oauth_verifier',verifier,600,secure));h.append('Set-Cookie',cookie('oauth_nonce',nonce,600,secure));return new Response(null,{status:302,headers:h});
+  const h=new Headers({Location:'https://accounts.google.com/o/oauth2/v2/auth?'+params,'Cache-Control':'no-store'}); h.append('Set-Cookie',cookie('oauth_state',state,600,secure));h.append('Set-Cookie',cookie('oauth_verifier',verifier,600,secure));h.append('Set-Cookie',cookie('oauth_nonce',nonce,600,secure));h.append('Set-Cookie',cookie('oauth_destination',destination,600,secure));return new Response(null,{status:302,headers:h});
  }
  if(path==='/api/auth/callback/google' && request.method==='GET'){
   const c=cookies(request); if(!c.oauth_state||c.oauth_state!==url.searchParams.get('state')||!c.oauth_verifier||!c.oauth_nonce||!url.searchParams.get('code')) return json({error:'Invalid sign-in request.'},400);
@@ -27,7 +27,7 @@ export default {async fetch(request,env){
   const {payload}=await jwtVerify(tokens.id_token,jwks,{issuer:['https://accounts.google.com','accounts.google.com'],audience:env.GOOGLE_CLIENT_ID}); if(payload.nonce!==c.oauth_nonce||!payload.email_verified)return json({error:'Could not verify Google account.'},401);
   const id=crypto.randomUUID(); await env.DB.prepare('INSERT INTO users (id,google_sub,email,name,picture) VALUES (?,?,?,?,?) ON CONFLICT(google_sub) DO UPDATE SET email=excluded.email,name=excluded.name,picture=excluded.picture').bind(id,payload.sub,payload.email,payload.name||'Learner',payload.picture||null).run();
   const user=await env.DB.prepare('SELECT id FROM users WHERE google_sub=?').bind(payload.sub).first(); const session=random();await env.DB.prepare('INSERT INTO sessions (id_hash,user_id,expires_at) VALUES (?,?,?)').bind(await hash(session),user.id,Math.floor(Date.now()/1000)+2592000).run();
-  const h=new Headers({Location:'/learn/sql/select/','Cache-Control':'no-store'});h.append('Set-Cookie',cookie('session',session,2592000,secure));for(const n of ['oauth_state','oauth_verifier','oauth_nonce'])h.append('Set-Cookie',cookie(n,'',0,secure));return new Response(null,{status:302,headers:h});
+  const h=new Headers({Location:c.oauth_destination==='dashboard'?'/dashboard/':'/learn/sql/select/','Cache-Control':'no-store'});h.append('Set-Cookie',cookie('session',session,2592000,secure));for(const n of ['oauth_state','oauth_verifier','oauth_nonce','oauth_destination'])h.append('Set-Cookie',cookie(n,'',0,secure));return new Response(null,{status:302,headers:h});
  }
  if(path==='/api/me'&&request.method==='GET'){const user=await userFor(request,env); if(!user)return json({user:null,progress:[]});const rows=await env.DB.prepare('SELECT lesson_id FROM progress WHERE user_id=?').bind(user.id).all();return json({user,progress:rows.results.map(x=>x.lesson_id)});}
  if(path==='/api/logout'&&request.method==='POST'){if(!sameOrigin(request,env))return json({error:'Forbidden'},403);const token=cookies(request).session;if(token)await env.DB.prepare('DELETE FROM sessions WHERE id_hash=?').bind(await hash(token)).run();return json({ok:true},200,{'Set-Cookie':cookie('session','',0,secure)});}
