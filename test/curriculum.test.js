@@ -3,13 +3,19 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { lessons, lessonIds } from '../src/curriculum.js';
 import worker from '../src/worker.js';
+import { sampleTables, createTableSql } from '../public/sample-data.js';
 
 test('every lesson has a unique stable ID and its worked example produces the expected result', () => {
   assert.equal(lessonIds.size, lessons.length);
   assert.deepEqual(lessons.slice(0, 1).map(x => x.id), ['select']);
   for (const id of ['where', 'order-by', 'aggregates', 'group-by', 'having', 'joins', 'subqueries']) assert.ok(lessonIds.has(id));
   const db = new DatabaseSync(':memory:');
-  db.exec("CREATE TABLE customers(id INTEGER, name TEXT, city TEXT); INSERT INTO customers VALUES (1,'Asha','Pune'),(2,'Kabir','Mumbai'),(3,'Meera','Pune'),(4,'Dev','Jaipur'); CREATE TABLE orders(id INTEGER, customer_id INTEGER, total INTEGER); INSERT INTO orders VALUES (101,1,1250),(102,2,850),(103,1,2100),(104,3,600);");
+  for (const table of sampleTables) {
+    db.exec(`CREATE TABLE ${table.name} (${table.columns.map(c => c + ' ' + (c === 'name' || c === 'city' ? 'TEXT' : 'INTEGER')).join(', ')})`);
+    const insert = db.prepare(`INSERT INTO ${table.name} VALUES (${table.columns.map(() => '?').join(', ')})`);
+    for (const row of table.rows) insert.run(...row);
+    assert.match(createTableSql(table), new RegExp('CREATE TABLE ' + table.name));
+  }
   const expected = {
     select: [['Asha','Pune'],['Kabir','Mumbai'],['Meera','Pune'],['Dev','Jaipur']],
     where: [['Asha','Pune'],['Meera','Pune']],
