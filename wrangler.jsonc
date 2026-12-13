@@ -1,0 +1,1 @@
+{"name":"sqlraja","main":"src/worker.js","compatibility_date":"2026-12-01","assets":{"directory":"./dist","binding":"ASSETS","run_worker_first":["/api/*"]},"d1_databases":[{"binding":"DB","database_name":"sqlraja","database_id":"REPLACE_WITH_D1_DATABASE_ID","migrations_dir":"migrations"}],"vars":{"APP_URL":"http://localhost:8787","GOOGLE_CLIENT_ID":""}}
