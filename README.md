@@ -24,4 +24,4 @@ Razorpay is deliberately not wired to take money yet. The D1 schema and server-s
 
 ## Notes
 
-Completion is self-reported; challenges are prompts, not automatic grading. Query state is temporary in the browser, and can be changed or dropped by learners; refresh to recreate the sample tables. The CDN is a runtime dependency. Google and D1 flows require your own credentials and resources. Review rate limiting, observability, privacy/terms, session lifecycle, and security before public launch.
+Challenge checking runs locally against a fresh copy of the sample data and compares result values; it is a learning aid, not proof of query correctness on every dataset. Completion remains self-reported and is saved separately for signed-in learners. Query state is temporary in the browser, and can be changed or dropped by learners; refresh to recreate the sample tables. The CDN is a runtime dependency. Google and D1 flows require your own credentials and resources. Review rate limiting, observability, privacy/terms, session lifecycle, and security before public launch.
