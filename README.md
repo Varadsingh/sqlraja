@@ -1,6 +1,6 @@
 # SQLRaja MVP
 
-An original lesson-first data learning platform. Three free SQL lessons include a browser-local DuckDB practice desk. Anonymous visitors can learn and run queries; Google accounts can save completion in Cloudflare D1.
+An original lesson-first data learning platform. Nine free SQL lessons include a browser-local DuckDB practice desk. Anonymous visitors can learn and run queries; Google accounts can save completion in Cloudflare D1.
 
 ## Scope and benchmark
 
@@ -16,7 +16,7 @@ DailySQL's useful product ideas include short exercises, progress cues, and a pa
 
 ## Deploy
 
-Apply the migration remotely with `npx wrangler d1 migrations apply sqlraja --remote`. Set `APP_URL` to your HTTPS origin, configure the Google client ID and callback for that origin, and add the secret with `npx wrangler secret put GOOGLE_CLIENT_SECRET`. Run `npm run deploy`, then attach your custom domain in Cloudflare. For production, set the Google OAuth consent screen and publishing status appropriately. Pages would need an adapter for the Worker and bindings; this project targets Workers + Static Assets.
+Apply the migration remotely with `npx wrangler d1 migrations apply sqlraja --remote`. Set `APP_URL` to your HTTPS origin, configure the Google client ID and callback for that origin, and add the secret with `npx wrangler secret put GOOGLE_CLIENT_SECRET`. To update the live Worker without changing its existing domain routes, run `npm run build`, `npx wrangler versions upload`, and then deploy the printed version ID with `npx wrangler versions deploy VERSION_ID@100 --yes`. For production, set the Google OAuth consent screen and publishing status appropriately. Pages would need an adapter for the Worker and bindings; this project targets Workers + Static Assets.
 
 ## Payments and premium content
 

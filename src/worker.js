@@ -1,3 +1,4 @@
+import { lessonIds } from './curriculum.js';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 const jwks = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
 const enc = new TextEncoder();
@@ -30,7 +31,7 @@ export default {async fetch(request,env){
  }
  if(path==='/api/me'&&request.method==='GET'){const user=await userFor(request,env); if(!user)return json({user:null,progress:[]});const rows=await env.DB.prepare('SELECT lesson_id FROM progress WHERE user_id=?').bind(user.id).all();return json({user,progress:rows.results.map(x=>x.lesson_id)});}
  if(path==='/api/logout'&&request.method==='POST'){if(!sameOrigin(request,env))return json({error:'Forbidden'},403);const token=cookies(request).session;if(token)await env.DB.prepare('DELETE FROM sessions WHERE id_hash=?').bind(await hash(token)).run();return json({ok:true},200,{'Set-Cookie':cookie('session','',0,secure)});}
- if(path==='/api/progress'&&request.method==='POST'){if(!sameOrigin(request,env))return json({error:'Forbidden'},403);const user=await userFor(request,env);if(!user)return json({error:'Sign in to save progress.'},401);const data=await request.json();if(!['select','where','order-by'].includes(data.lessonId))return json({error:'Unknown lesson.'},400);await env.DB.prepare('INSERT OR IGNORE INTO progress(user_id,lesson_id) VALUES (?,?)').bind(user.id,data.lessonId).run();return json({ok:true});}
+ if(path==='/api/progress'&&request.method==='POST'){if(!sameOrigin(request,env))return json({error:'Forbidden'},403);const user=await userFor(request,env);if(!user)return json({error:'Sign in to save progress.'},401);const data=await request.json();if(!lessonIds.has(data.lessonId))return json({error:'Unknown lesson.'},400);await env.DB.prepare('INSERT OR IGNORE INTO progress(user_id,lesson_id) VALUES (?,?)').bind(user.id,data.lessonId).run();return json({ok:true});}
  // Premium material must only be returned after checking entitlement, never stored as static assets.
  if(path.startsWith('/api/premium/')){const user=await userFor(request,env);if(!user)return json({error:'Sign in required.'},401);const entitlement=await env.DB.prepare('SELECT 1 FROM entitlements WHERE user_id=? AND product_id=?').bind(user.id,'sql-pro').first();if(!entitlement)return json({error:'Purchase required.'},403);return json({error:'Premium lessons are not available yet.'},404);}
  if(path.startsWith('/api/'))return json({error:'Not found'},404);return env.ASSETS.fetch(request);
