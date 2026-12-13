@@ -11,8 +11,8 @@ DailySQL's useful product ideas include short exercises, progress cues, and a pa
 1. Install Node.js 22 or newer and run `npm install`.
 2. Create D1: `npx wrangler d1 create sqlraja`, then replace the database ID in `wrangler.jsonc`.
 3. Apply migrations: `npx wrangler d1 migrations apply sqlraja --local`.
-4. Run `npm run dev` and visit http://localhost:8787. Anonymous lessons work without Google credentials. The practice engine downloads DuckDB-Wasm from jsDelivr on first use.
-5. For sign-in, create a Google OAuth web application. Add `http://localhost:8787/api/auth/callback/google` as an authorized redirect URI. Put the client ID in `wrangler.jsonc` and `GOOGLE_CLIENT_SECRET=...` in `.dev.vars` (never commit it). Use the same exact origin in `APP_URL`.
+4. Run `npm run dev -- --var APP_URL:http://localhost:8787` and visit http://localhost:8787. Anonymous lessons work without Google credentials. The practice engine downloads DuckDB-Wasm from jsDelivr on first use.
+5. For sign-in, create a Google OAuth web application. Add `http://localhost:8787/api/auth/callback/google` as an authorized redirect URI. Put `GOOGLE_CLIENT_ID=...` and `GOOGLE_CLIENT_SECRET=...` in `.dev.vars` (never commit it). Use the same exact origin in `APP_URL`.
 
 ## Deploy
 
